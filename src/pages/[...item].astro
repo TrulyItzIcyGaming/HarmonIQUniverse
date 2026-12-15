@@ -1,0 +1,148 @@
+---
+import Layout from "../Layout.astro";
+import Links from "../Links.astro";
+import List from "../List.astro";
+import { channels, stores } from "../content";
+import { catalog, path, yt, music, label } from "../catalog";
+export function getStaticPaths() {
+  return catalog.map((e) => ({ params: { item: path(e) }, props: { e } }));
+}
+const { e } = Astro.props;
+const channel = channels.find((c) => c.id === e.channel)!;
+const schema =
+  e.kind === "release"
+    ? {
+        "@type": "MusicAlbum",
+        byArtist: { "@type": "Person", name: channel.name },
+      }
+    : e.kind === "video"
+      ? {
+          "@type": "VideoObject",
+          uploadDate: e.publishedAt || e.date,
+          duration: e.duration,
+          embedUrl: yt(e) || undefined,
+          thumbnailUrl: e.image,
+        }
+      : {
+          "@type": e.kind === "article" ? "Article" : "CreativeWork",
+          headline: e.title,
+        };
+---
+
+<Layout
+  title={
+    e.title.length + channel.name.length > 66
+      ? e.title.slice(0, 68) + (e.title.length > 68 ? "…" : "")
+      : e.title + " — " + channel.name
+  }
+  description={e.title + " · " + e.summary}
+  image={e.image}
+  schema={{ ...schema, name: e.title, datePublished: e.date }}
+>
+  <div class="wrap page detail">
+    <a href={e.kind === "product" ? "/store/" : "/" + e.channel + "/"}>
+      ← {e.kind === "product" ? "Store" : channel.name}
+    </a>
+    <div class:list={["split", { typeOnly: !e.image }]}>
+      {e.image && (
+        <div class:list={["detailMedia", { videoStill: e.kind === "video" }]}>
+          <img src={e.image} alt={e.alt || e.title} />
+          {e.kind === "product" &&
+            e.images?.map((x) => <img src={x} loading="lazy" alt={e.title} />)}
+        </div>
+      )}
+      <div>
+        <small>
+          {label(e)} {e.date}
+        </small>
+        <h1
+          style={
+            /^#[0-9a-f]{6}$/i.test(e.accent || "")
+              ? "border-left:6px solid " + e.accent + ";padding-left:.3em"
+              : undefined
+          }
+        >
+          {e.title}
+        </h1>
+        <p>{e.summary}</p>
+        {e.live && <p>Live on YouTube</p>}
+        {e.kind === "product" && (
+          <>
+            <p>
+              {e.price} · {channel.name}
+            </p>
+            {e.available === false ? (
+              <p>Currently unavailable</p>
+            ) : (
+              <a class="button" href={e.url} rel="noreferrer">
+                Buy on {stores[e.division].provider} ↗
+              </a>
+            )}
+            <p>
+              External checkout and fulfillment by {stores[e.division].provider}
+              .
+            </p>
+          </>
+        )}
+        <Links links={e.links || []} />
+      </div>
+      {e.kind === "release" && (
+        <section>
+          <h2>Tracklist</h2>
+          <ol>
+            {e.tracks.map((t) => (
+              <li>
+                {t.lyrics ? (
+                  <details>
+                    <summary>{t.title} · Lyrics</summary>
+                    <p>{t.lyrics}</p>
+                  </details>
+                ) : (
+                  t.title
+                )}
+                {t.artist && t.artist !== channel.name && (
+                  <small> · {t.artist}</small>
+                )}
+                {t.duration && <span class="duration">{t.duration}</span>}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+    </div>
+    <article>
+      {e.body?.map((p) => (
+        <p>{p}</p>
+      ))}
+      {[yt(e), music(e)].map(
+        (src, i) =>
+          src && (
+            <details>
+              <summary>{i ? "Listen on Spotify" : "Watch on YouTube"}</summary>
+              <iframe
+                src={src}
+                title={e.title + (i ? " audio" : " video")}
+                loading="lazy"
+                allowfullscreen
+                class={i ? "audio" : "video"}
+              ></iframe>
+            </details>
+          ),
+      )}
+    </article>
+    <List
+      title="Physical editions"
+      items={catalog.filter(
+        (p) =>
+          e.kind === "release" && p.kind === "product" && p.release === e.slug,
+      )}
+    />
+    <List
+      title="Related release"
+      items={catalog.filter(
+        (p) =>
+          e.kind === "product" && p.kind === "release" && p.slug === e.release,
+      )}
+    />
+  </div>
+</Layout>

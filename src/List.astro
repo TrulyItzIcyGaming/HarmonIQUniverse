@@ -1,0 +1,40 @@
+---
+import { href, label } from "./catalog";
+import type { Entry } from "./content";
+const { items, title } = Astro.props as { items: Entry[]; title: string };
+---
+
+{items.length > 0 && (
+  <section class="block">
+    <h2>{title}</h2>
+    {items.map((e) => (
+      <div class:list={["row", "listing", e.kind]}>
+        {e.image && (
+          <img
+            width="96"
+            height="96"
+            src={e.image}
+            alt=""
+            loading="lazy"
+            referrerpolicy="no-referrer"
+          />
+        )}
+        <a href={href(e)}>
+          <div>
+            <small>
+              {label(e)} ·{" "}
+              {e.kind === "product"
+                ? e.available === false
+                  ? "Unavailable"
+                  : e.price
+                : e.date}
+              {e.live ? " · Live" : ""}
+            </small>
+            <h3>{e.title}</h3>
+          </div>
+          <span>→</span>
+        </a>
+      </div>
+    ))}
+  </section>
+)}

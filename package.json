@@ -1,0 +1,41 @@
+{
+  "name": "harmoniq",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "check": "astro check",
+    "preview": "astro preview",
+    "test": "node tests/browser.mjs",
+    "fixtures": "node tests/fixtures.mjs",
+    "lighthouse": "node tests/performance.mjs",
+    "sync": "node scripts/sync.mjs && npm run inventory",
+    "links": "node scripts/links.mjs",
+    "automation": "node --test tests/automation.test.mjs tests/spotify.test.mjs",
+    "review": "node tests/review.mjs",
+    "spotify": "node scripts/spotify.mjs",
+    "inventory": "node scripts/inventory.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/inter": "^5.3.2",
+    "astro": "^7.5.2",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "axe-core": "^4.14.1",
+    "fast-xml-parser": "^5.12.1",
+    "html-validate": "^11.29.0",
+    "lighthouse": "^13.8.0",
+    "playwright": "^1.66.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.173.1"
+  },
+  "overrides": {
+    "css-what": "8.1.0"
+  }
+}

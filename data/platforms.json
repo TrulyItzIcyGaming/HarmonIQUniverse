@@ -1,0 +1,30 @@
+{
+  "apple": "1816862101",
+  "amazon": "B0F9YJTCR4",
+  "spotify": "2iKYcrm8aZUZdkDC0nzN1G",
+  "youtubeMusic": "UCXLanrtiKAz-arvI0EafYlQ",
+  "youtube": {
+    "music": "UCGONDC1HPr3lLZ_oHQt7-0g",
+    "gaming": "UCuXZ_f1asnGyHyrTF58cSQg",
+    "side-quest": "UCD63It1soFsZmRsFBpAGhSg"
+  },
+  "socials": [
+    {
+      "label": "Instagram",
+      "url": "https://www.instagram.com/brandon_scott_rosen/"
+    },
+    {
+      "label": "TikTok",
+      "url": "https://www.tiktok.com/@weare_trulyharmoniq"
+    },
+    {
+      "label": "HyperFollow",
+      "url": "https://hyperfollow.com/TrulyHarmoniq"
+    }
+  ],
+  "avatars": {
+    "music": "2ibVxEdzBhXX5zVzyvbWc6FwH6HQo0DOkjwBFQ4FY3sus4PWUpmwEVc0oMa5YyLlSVR_2gmlTvA",
+    "gaming": "tWb0Cf8_75f18zX3897DcCs5wbB23wsHE5pwA5-fb2ugIeTzzVp6_o0-AQ_NWzF-HdjAvZUy",
+    "side-quest": "ZHm6f7jKg_rl4m6oSAaj4sDBAiLYQZNdT6YBYWZx5qwDNUJnvd_edSgioCw8le9IeD8gIojfjg"
+  }
+}

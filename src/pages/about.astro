@@ -1,0 +1,42 @@
+---
+import Layout from "../Layout.astro";
+import { profile } from "../content";
+---
+
+<Layout
+  title="About Icy — HarmonIQ Universe"
+  description="A personal note on how music, play and conversations fit together under the name HarmonIQ."
+>
+  <div class="wrap page story">
+    <div>
+      <small>About</small>
+      <h1>
+        One creator,
+        <br />
+        three channels.
+      </h1>
+    </div>
+    <article>
+      <p>
+        I’m Icy. HarmonIQ Universe is where I bring my creative work together.
+        What I make depends on the question I’m asking.
+      </p>
+      {profile.bio && <p>{profile.bio}</p>}
+      <p>
+        When I’m trying to give a feeling a shape, I make music as{" "}
+        <a href="/music/">Truly HarmonIQ</a>. When I want to see how a story
+        unfolds with other people in it, I play as{" "}
+        <a href="/gaming/">ItzIcyHere</a>.
+      </p>
+      <p>
+        And when I want to know how someone else sees the world, I take a{" "}
+        <a href="/side-quest/">Side Quest</a>.
+      </p>
+      <p>
+        Going forward, I want to leave more room for the process itself. I’m as
+        interested in hearing why a song changed as I am in hearing the final
+        mix.
+      </p>
+    </article>
+  </div>
+</Layout>

@@ -1,0 +1,94 @@
+name: HarmonIQ Universe
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: universe-production
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SITE_URL: ${{ vars.SITE_URL }}
+      CF_PROJECT: ${{ vars.CF_PROJECT }}
+      ASTRO_TELEMETRY_DISABLED: 1
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/snapshot.json
+            reports/deployed.json
+          key: universe-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: universe-v2-
+      - run: npm ci
+      - run: npm run automation
+      - run: npm run sync
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      - id: plan
+        run: node scripts/publish.mjs plan
+      - if: steps.plan.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          npm run check
+          npm run build
+          npx html-validate "dist/**/*.html"
+          npx playwright install --with-deps chromium
+          npm run fixtures
+          CI_SMOKE=1 npm test
+          npm run links
+      - if: steps.plan.outputs.changed == 'true' && vars.CF_PROJECT != '' && vars.SITE_URL != ''
+        run: node scripts/publish.mjs deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - uses: actions/cache/save@v4
+        if: always() && hashFiles('data/snapshot.json') != ''
+        with:
+          path: |
+            data/snapshot.json
+            reports/deployed.json
+          key: universe-v2-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integration-health
+          path: |
+            reports/health.json
+            reports/links.json
+            reports/Inventory.md
+          retention-days: 7
+  spotify:
+    if: github.ref == 'refs/heads/main' && github.event.repository.private && vars.SPOTIFY_REPORT == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm run spotify
+        env:
+          SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+          SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spotify-catalog
+          path: reports/spotify.json
+          retention-days: 1

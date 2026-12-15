@@ -1,0 +1,98 @@
+---
+import Layout from "../Layout.astro";
+import { avatar } from "../content";
+import List from "../List.astro";
+import Links from "../Links.astro";
+import { channels } from "../content";
+import { catalog, news } from "../catalog";
+const featured = catalog.filter((e) => e.featured);
+const recent = catalog.filter((e) => e.kind === "video");
+const picks = recent.filter((e) => e.featured);
+---
+
+<Layout
+  title="HarmonIQ Universe — Music, Gaming & Film"
+  description="Explore the music of Truly HarmonIQ, gaming with ItzIcyHere and documentaries from HarmonIQ Side Quest."
+>
+  <section class="hero">
+    <div class="wrap">
+      <h1>
+        HarmonIQ <em>Universe</em>
+      </h1>
+      <div class="intro">
+        <p>
+          Music, gaming, and documentary storytelling.
+          <br />
+          Three channels by Icy.
+        </p>
+        <a class="button" href="#channels">
+          Explore channels <span>↓</span>
+        </a>
+      </div>
+    </div>
+  </section>
+  <div class="wrap">
+    <section id="channels" class="block" tabindex="-1">
+      <h2>The channels</h2>
+      <div class="trio">
+        {channels.map((c, i) => (
+          <a href={"/" + c.id + "/"}>
+            <div class="art">
+              <img
+                src={avatar(c.id)}
+                width="100"
+                height="100"
+                alt=""
+                referrerpolicy="no-referrer"
+              />
+              <small>
+                0{i + 1} &nbsp; / &nbsp; {c.label}
+              </small>
+            </div>
+            <h3>
+              {c.name} <span>↗</span>
+            </h3>
+          </a>
+        ))}
+      </div>
+    </section>
+    <List
+      title="On record"
+      items={featured.filter((e) => e.kind === "release")}
+    />
+    <List
+      title="Across YouTube"
+      items={[...new Set([...picks, ...recent])]
+        .slice(0, 4)
+        .sort((a, b) =>
+          (b.publishedAt || b.date || "").localeCompare(
+            a.publishedAt || a.date || "",
+          ),
+        )}
+    />
+    <List
+      title="Selected work"
+      items={featured.filter(
+        (e) =>
+          e.kind !== "video" && e.kind !== "release" && e.kind !== "product",
+      )}
+    />
+    {news.length > 0 && (
+      <section class="block">
+        <h2>News</h2>
+        {news.slice(0, 5).map((n) => (
+          <article>
+            <small>{n.date}</small>
+            <h3>{n.title}</h3>
+            <p>{n.text}</p>
+            {n.link && <Links links={[n.link]} />}
+          </article>
+        ))}
+      </section>
+    )}
+    <List
+      title="From the store"
+      items={featured.filter((e) => e.kind === "product")}
+    />
+  </div>
+</Layout>

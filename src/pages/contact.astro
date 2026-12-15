@@ -1,0 +1,60 @@
+---
+import Layout from "../Layout.astro";
+import { profile } from "../content";
+import { valid } from "../catalog";
+const instagram = profile.socials.find(
+  (l) => l.label === "Instagram" && valid(l),
+);
+const email = /^[\w.+-]+@[\w.-]+\.[a-z]+$/i.test(profile.email)
+  ? profile.email
+  : "";
+---
+
+<Layout
+  title="Contact Icy — HarmonIQ Universe"
+  description="Business, collaboration, interview and general inquiry information for all three HarmonIQ channels."
+>
+  <div class="wrap page split">
+    <div>
+      <small>Icy · HarmonIQ Universe</small>
+      <h1>Contact</h1>
+      {email && (
+        <a class="line contact-route" href={"mailto:" + email}>
+          {email}
+        </a>
+      )}
+      {instagram && (
+        <a class="line contact-route" rel="noreferrer" href={instagram.url}>
+          Instagram · @{new URL(instagram.url).pathname.split("/")[1]} ↗
+        </a>
+      )}
+    </div>
+    <div>
+      <p>
+        Email me or send me a message on Instagram. For a project or interview,
+        please include the channel, your idea and any dates you have in mind.
+      </p>
+      {profile.topics.map((t) =>
+        email ? (
+          <a
+            class="row"
+            href={"mailto:" + email + "?subject=" + encodeURIComponent(t)}
+          >
+            {t}
+            <span>↗</span>
+          </a>
+        ) : (
+          <div class="row">{t}</div>
+        ),
+      )}
+    </div>
+  </div>
+</Layout>
+<style>
+  .contact-route {
+    display: block;
+    width: fit-content;
+    margin-right: 0;
+    line-height: 1.5;
+  }
+</style>

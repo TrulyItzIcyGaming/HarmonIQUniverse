@@ -1,0 +1,11 @@
+---
+import { valid } from "./catalog";
+import type { Link } from "./content";
+const { links } = Astro.props as { links: Link[] };
+---
+
+{links.filter(valid).map((l) => (
+  <a class="line" href={l.url} rel="noreferrer">
+    {l.label} ↗
+  </a>
+))}

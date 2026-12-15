@@ -1,0 +1,47 @@
+---
+import Layout from "../../../Layout.astro";
+import List from "../../../List.astro";
+import { channels } from "../../../content";
+import { catalog } from "../../../catalog";
+export function getStaticPaths() {
+  return channels.flatMap((c) => {
+    const videos = catalog.filter(
+      (e) => e.kind === "video" && e.channel === c.id,
+    );
+    const total = Math.ceil(videos.length / 20);
+    return videos.length <= 8
+      ? []
+      : Array.from({ length: total }, (_, index) => ({
+          params: { channel: c.id, page: String(index + 1) },
+          props: {
+            c,
+            total,
+            index,
+            items: videos.slice(index * 20, index * 20 + 20),
+          },
+        }));
+  });
+}
+const { c, total, index, items } = Astro.props;
+---
+
+<Layout
+  title={c.name + " • Uploads " + (index + 1) + " — HarmonIQ Universe"}
+  description={c.name + " videos on YouTube, page " + (index + 1)}
+>
+  <div class="wrap page">
+    <a href={"/" + c.id + "/"}>← {c.name}</a>
+    <h1>Uploads</h1>
+    <List items={items} title={"YouTube · " + (index + 1) + " / " + total} />
+    {index > 0 && (
+      <a class="line" href={"/" + c.id + "/uploads/" + index + "/"}>
+        ← Newer
+      </a>
+    )}
+    {index + 1 < total && (
+      <a class="line" href={"/" + c.id + "/uploads/" + (index + 2) + "/"}>
+        Older →
+      </a>
+    )}
+  </div>
+</Layout>

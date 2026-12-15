@@ -1,0 +1,98 @@
+---
+import Layout from "../Layout.astro";
+import Links from "../Links.astro";
+import { avatar } from "../content";
+import List from "../List.astro";
+import { channels } from "../content";
+
+import { catalog, snapshot } from "../catalog";
+export function getStaticPaths() {
+  return channels.map((c, i) => ({
+    params: { channel: c.id },
+    props: { c, i },
+  }));
+}
+const { c, i } = Astro.props;
+const releases = catalog.filter(
+  (e) => e.channel === c.id && e.kind === "release",
+);
+const videos = catalog.filter((e) => e.channel === c.id && e.kind === "video");
+const next = channels[(i + 1) % 3],
+  items = catalog.filter((e) => e.channel === c.id);
+---
+
+<Layout
+  title={c.name + " | " + c.label + " — HarmonIQ Universe"}
+  description={c.summary}
+  image={avatar(c.id)}
+>
+  <div class={"channel " + c.id}>
+    <section class="lead wrap">
+      <div class="portrait">
+        <a href={c.links[0].url} class="avatar">
+          <img
+            referrerpolicy="no-referrer"
+            src={avatar(c.id)}
+            alt={c.name + " on YouTube"}
+            width="104"
+            height="104"
+          />
+        </a>
+      </div>
+      <div>
+        <small>
+          0{i + 1} &nbsp; / &nbsp; {c.topic}
+        </small>
+        <h1>{c.name}</h1>
+        <p>{c.summary}</p>
+        <Links links={c.links} />
+      </div>
+    </section>
+    <div class="wrap">
+      <List
+        title="Featured"
+        items={items.filter((e) => e.featured && e.kind !== "video")}
+      />
+      <List
+        title="Recent releases"
+        items={releases.filter((e) => !e.featured).slice(0, 4)}
+      />
+      {releases.length > 0 && (
+        <a class="line" href="/music/discography/1/">
+          Full discography ({releases.length}) →
+        </a>
+      )}
+      <List
+        title="On YouTube"
+        items={[...videos]
+          .sort((a, b) => Number(!!b.featured) - Number(!!a.featured))
+          .slice(0, 8)}
+      />
+      {videos.length > 8 && (
+        <a class="line" href={"/" + c.id + "/uploads/1/"}>
+          All uploads ({videos.length}) →
+        </a>
+      )}
+      <List
+        title="Projects"
+        items={items.filter((e) => e.kind === "project")}
+      />
+      <List title="Writing" items={items.filter((e) => e.kind === "article")} />
+      <List title="Store" items={items.filter((e) => e.kind === "product")} />
+      <Links links={snapshot[c.id]?.playlists || []} />
+      <section class="notes">
+        {c.notes.map(([name, text]) => (
+          <article>
+            <h2>{name}</h2>
+            <p>{text}</p>
+          </article>
+        ))}
+      </section>
+      {c.motto && <p class="quote">{c.motto}</p>}
+      <a class="row" href={"/" + next.id + "/"}>
+        Next channel · {next.name}
+        <span>→</span>
+      </a>
+    </div>
+  </div>
+</Layout>

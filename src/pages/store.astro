@@ -1,0 +1,44 @@
+---
+import Layout from "../Layout.astro";
+import List from "../List.astro";
+import { stores } from "../content";
+import { catalog, safe } from "../catalog";
+---
+
+<Layout
+  title="Store — HarmonIQ Universe"
+  description="Official HarmonIQ merchandise and physical music. Learn where to order prints, clothing, vinyl and CDs."
+>
+  <div class="wrap page">
+    <small>HarmonIQ Universe</small>
+    <h1>Store</h1>
+    <p>Each store handles its own checkout, shipping and order support.</p>
+    <List
+      title="Selected items"
+      items={catalog.filter((e) => e.kind === "product" && e.featured)}
+    />
+    {Object.entries(stores).map(([name, s]) => (
+      <section class="store">
+        <div class="split">
+          <h2>{name}</h2>
+          <div>
+            <p>{s.description}</p>
+            {safe(s.url) ? (
+              <a class="line" rel="noreferrer" href={s.url}>
+                Visit {s.provider} ↗
+              </a>
+            ) : (
+              <small>Fulfillment via {s.provider}</small>
+            )}
+          </div>
+        </div>
+        <List
+          title="Collection"
+          items={catalog.filter(
+            (e) => e.kind === "product" && e.division === name,
+          )}
+        />
+      </section>
+    ))}
+  </div>
+</Layout>

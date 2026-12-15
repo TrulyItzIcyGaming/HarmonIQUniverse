@@ -1,0 +1,35 @@
+---
+import Layout from "../../../Layout.astro";
+import List from "../../../List.astro";
+import { catalog } from "../../../catalog";
+export function getStaticPaths() {
+  const releases = catalog.filter((e) => e.kind === "release");
+  const total = Math.ceil(releases.length / 12);
+  return Array.from({ length: total }, (_, index) => ({
+    params: { page: String(index + 1) },
+    props: { total, index, items: releases.slice(index * 12, index * 12 + 12) },
+  }));
+}
+const { total, index, items } = Astro.props;
+---
+
+<Layout
+  title={"Discography • " + (index + 1) + " — Truly HarmonIQ"}
+  description={"Albums, singles and EPs by Truly HarmonIQ, page " + (index + 1)}
+>
+  <div class="wrap page music">
+    <a href="/music/">← Truly HarmonIQ</a>
+    <h1>Discography</h1>
+    <List items={items} title={"Releases · " + (index + 1) + " / " + total} />
+    {index > 0 && (
+      <a class="line" href={"/music/discography/" + index + "/"}>
+        ← Newer
+      </a>
+    )}
+    {index + 1 < total && (
+      <a class="line" href={"/music/discography/" + (index + 2) + "/"}>
+        Older →
+      </a>
+    )}
+  </div>
+</Layout>

@@ -84,3 +84,7 @@ npm audit
 ```
 
 The dependency override for css-what mitigates the SVG parser advisories found in the initial build. Review it when upgrading Astro. The hosting headers live in public/_headers. Port those headers and the custom 404 response if switching hosts. No local or cloud scheduler is registered simply by extracting this package.
+
+## Static video lists
+
+Astro renders the synchronized titles, video links and channel thumbnails at build time. The lists make no player or feed requests. Clicking a thumbnail or title opens the video on YouTube. Details opens the individual page with optional playback. Thumbnail images remain hosted by YouTube. New uploads appear after a successful sync, rebuild and deployment. Run node tests/static-videos.mjs on the bundled snapshot to check the lists without JavaScript.
